@@ -1,0 +1,13 @@
+SEO-MIGRATIECHECKLIST — VOOR LIVEGANG
+
+1. Crawl de huidige WordPress-site en exporteer alle geïndexeerde URL's.
+2. Vergelijk bestaande slugs met de statische routes. Behoud bestaande slugs waar mogelijk.
+3. Maak voor iedere gewijzigde URL een 301-redirect in .htaccess of hostingconfiguratie.
+4. Verwijder noindex en pas robots.txt aan; publiceer daarna de sitemap op de definitieve domeinroot.
+5. Controleer canonical- en hreflang-tags op iedere NL/EN-paginapaar.
+6. Voeg BlogPosting structured data per artikel toe en Organization/LocalBusiness/WebSite/BreadcrumbList waar passend.
+7. Controleer Google Search Console en dien de sitemap opnieuw in na livegang.
+8. Test alle links, formulieren, mobiele weergave, performance en e-mailaflevering.
+9. Bewaar WordPress-back-up en rollback-plan totdat de migratie stabiel is.
+
+Let op: deze preview bevat nog geen definitieve 301-redirects omdat de bestaande URL-export en Search Console-data niet zijn aangeleverd.
