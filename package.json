@@ -1,0 +1,8 @@
+{
+  "name": "weteringschans",
+  "private": true,
+  "description": "Weteringschans Offices — static website with a Vercel contact function",
+  "dependencies": {
+    "nodemailer": "10.6.2"
+  }
+}
