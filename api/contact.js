@@ -1,15 +1,15 @@
 // Contact endpoint for Weteringschans Offices (Vercel Function).
 // Replaces contact-handler.php: same fields, honeypot and redirects, but mail
-// goes out via SMTP (nodemailer) and the form token is a stateless HMAC
-// instead of a PHP session.
+// goes out via the Resend API and the form token is a stateless HMAC instead
+// of a PHP session.
 //
-// Env: SMTP_HOST, SMTP_PORT (default 587), SMTP_SECURE ("true" for 465),
-//      SMTP_USER, SMTP_PASS, MAIL_FROM (default = SMTP_USER),
+// Env: RESEND_API_KEY (set by the Vercel Marketplace Resend integration),
+//      MAIL_FROM (an address on a domain verified in Resend),
 //      CONTACT_TO (default info@weteringschansoffices.nl), FORM_SECRET.
 const crypto = require('crypto');
-const nodemailer = require('nodemailer');
 
 const TO = process.env.CONTACT_TO || 'info@weteringschansoffices.nl';
+const FROM = process.env.MAIL_FROM || 'Weteringschans Offices <website@weteringschansoffices.nl>';
 const MIN_AGE_MS = 3 * 1000; // faster than this is a bot
 const MAX_AGE_MS = 2 * 60 * 60 * 1000; // token expires after 2 hours
 
@@ -26,25 +26,13 @@ function validToken(token) {
   return age >= MIN_AGE_MS && age <= MAX_AGE_MS;
 }
 
-function mailConfigured() {
-  return !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
-}
-
 async function sendMail({ subject, text, replyTo }) {
-  const port = Number(process.env.SMTP_PORT || 587);
-  const transport = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port,
-    secure: process.env.SMTP_SECURE === 'true' || port === 465,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: FROM, to: [TO], reply_to: replyTo, subject, text }),
   });
-  await transport.sendMail({
-    from: `Weteringschans Offices <${process.env.MAIL_FROM || process.env.SMTP_USER}>`,
-    to: TO,
-    replyTo,
-    subject,
-    text,
-  });
+  if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
 }
 
 module.exports = async (req, res) => {
@@ -80,8 +68,8 @@ module.exports = async (req, res) => {
     clean(b.message),
   ].join('\n');
 
-  if (!mailConfigured()) {
-    console.error('contact: SMTP not configured');
+  if (!process.env.RESEND_API_KEY) {
+    console.error('contact: RESEND_API_KEY not configured');
     return back('error');
   }
   try {
